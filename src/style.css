@@ -1,0 +1,620 @@
+/* Quiz Runner - ホストページと干渉しないよう全て qzr- 接頭辞で名前空間を分ける */
+
+/*
+ * 配色はすべてCSS変数で定義する。
+ * ライトを既定とし、ダークは以下の2経路で適用する:
+ *   1. OS設定に追従 (prefers-color-scheme) … ただし手動でライト固定した場合は除外
+ *   2. 手動切替 [data-qzr-theme="dark"] … OS設定より優先する
+ * 変数は .qzr-scope を付けた要素（ランチャーとオーバーレイ）に定義する。
+ * :root に置くとホストページのスタイルに影響し得るため避けている。
+ */
+
+.qzr-scope {
+  --qzr-surface: #ffffff;
+  --qzr-surface-sub: #f9fafb;
+  --qzr-surface-raised: #f3f4f6;
+  --qzr-border: #e5e7eb;
+  --qzr-border-strong: #d1d5db;
+  --qzr-text: #1f2937;
+  --qzr-text-strong: #111827;
+  --qzr-text-muted: #6b7280;
+  --qzr-text-faint: #9ca3af;
+
+  --qzr-accent: #1a73e8;
+  --qzr-accent-hover: #1765cc;
+  --qzr-accent-soft: #e8f0fe;
+  --qzr-accent-border: #93c5fd;
+  --qzr-accent-tint: #f8fbff;
+  --qzr-on-accent: #ffffff;
+
+  --qzr-ok: #16a34a;
+  --qzr-ok-soft: #f0fdf4;
+  --qzr-ok-text: #15803d;
+  --qzr-ng: #dc2626;
+  --qzr-ng-soft: #fef2f2;
+  --qzr-ng-text: #b91c1c;
+  --qzr-ng-border: #fecaca;
+
+  --qzr-hint-bg: #fef3c7;
+  --qzr-hint-text: #92400e;
+
+  --qzr-overlay-bg: rgba(15, 23, 42, 0.6);
+  --qzr-modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  --qzr-launcher-from: #4285f4;
+  --qzr-launcher-to: #1a73e8;
+  --qzr-launcher-shadow: rgba(26, 115, 232, 0.4);
+  --qzr-launcher-shadow-hover: rgba(26, 115, 232, 0.5);
+}
+
+/* OS設定がダーク（ただし手動でライトを選んでいる場合は適用しない） */
+@media (prefers-color-scheme: dark) {
+  .qzr-scope:not([data-qzr-theme='light']) {
+    --qzr-surface: #1e2530;
+    --qzr-surface-sub: #171d26;
+    --qzr-surface-raised: #2a323f;
+    --qzr-border: #333c4a;
+    --qzr-border-strong: #48525f;
+    --qzr-text: #dfe3ea;
+    --qzr-text-strong: #f3f5f8;
+    --qzr-text-muted: #9aa4b2;
+    --qzr-text-faint: #78828f;
+
+    --qzr-accent: #5b9bf8;
+    --qzr-accent-hover: #74acfa;
+    --qzr-accent-soft: #1c3557;
+    --qzr-accent-border: #3f6fb5;
+    --qzr-accent-tint: #222c3a;
+    --qzr-on-accent: #0f1620;
+
+    --qzr-ok: #37b46b;
+    --qzr-ok-soft: #16301f;
+    --qzr-ok-text: #6ee7a0;
+    --qzr-ng: #ef5350;
+    --qzr-ng-soft: #341a1c;
+    --qzr-ng-text: #ff9d9b;
+    --qzr-ng-border: #6d3436;
+
+    --qzr-hint-bg: #3d3010;
+    --qzr-hint-text: #fbd989;
+
+    --qzr-overlay-bg: rgba(2, 6, 14, 0.72);
+    --qzr-modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    --qzr-launcher-from: #3b7ddd;
+    --qzr-launcher-to: #2f6ecb;
+    --qzr-launcher-shadow: rgba(0, 0, 0, 0.5);
+    --qzr-launcher-shadow-hover: rgba(0, 0, 0, 0.62);
+  }
+}
+
+/* 手動でダークを選択した場合はOS設定より優先する */
+.qzr-scope[data-qzr-theme='dark'] {
+  --qzr-surface: #1e2530;
+  --qzr-surface-sub: #171d26;
+  --qzr-surface-raised: #2a323f;
+  --qzr-border: #333c4a;
+  --qzr-border-strong: #48525f;
+  --qzr-text: #dfe3ea;
+  --qzr-text-strong: #f3f5f8;
+  --qzr-text-muted: #9aa4b2;
+  --qzr-text-faint: #78828f;
+
+  --qzr-accent: #5b9bf8;
+  --qzr-accent-hover: #74acfa;
+  --qzr-accent-soft: #1c3557;
+  --qzr-accent-border: #3f6fb5;
+  --qzr-accent-tint: #222c3a;
+  --qzr-on-accent: #0f1620;
+
+  --qzr-ok: #37b46b;
+  --qzr-ok-soft: #16301f;
+  --qzr-ok-text: #6ee7a0;
+  --qzr-ng: #ef5350;
+  --qzr-ng-soft: #341a1c;
+  --qzr-ng-text: #ff9d9b;
+  --qzr-ng-border: #6d3436;
+
+  --qzr-hint-bg: #3d3010;
+  --qzr-hint-text: #fbd989;
+
+  --qzr-overlay-bg: rgba(2, 6, 14, 0.72);
+  --qzr-modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --qzr-launcher-from: #3b7ddd;
+  --qzr-launcher-to: #2f6ecb;
+  --qzr-launcher-shadow: rgba(0, 0, 0, 0.5);
+  --qzr-launcher-shadow-hover: rgba(0, 0, 0, 0.62);
+}
+
+.qzr-launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--qzr-launcher-from), var(--qzr-launcher-to));
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 20px var(--qzr-launcher-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.qzr-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px var(--qzr-launcher-shadow-hover);
+}
+
+.qzr-launcher:active {
+  transform: translateY(0);
+}
+
+.qzr-launcher-icon {
+  font-size: 18px;
+}
+
+.qzr-launcher-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- モーダル ---- */
+
+.qzr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 上下は余白を詰めて画面をいっぱいに使う（左右は従来どおり） */
+  padding: 12px 24px;
+  background: var(--qzr-overlay-bg);
+  backdrop-filter: blur(2px);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+.qzr-overlay[hidden] {
+  display: none;
+}
+
+body.qzr-lock {
+  overflow: hidden;
+}
+
+.qzr-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  /* 上下いっぱいに広げる（overlay の padding 12px×2 を差し引いた高さ） */
+  height: calc(100vh - 24px);
+  max-height: calc(100vh - 24px);
+  border-radius: 16px;
+  background: var(--qzr-surface);
+  color: var(--qzr-text);
+  box-shadow: var(--qzr-modal-shadow);
+  overflow: hidden;
+}
+
+.qzr-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--qzr-border);
+}
+
+.qzr-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.qzr-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--qzr-text-strong);
+}
+
+.qzr-stats {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--qzr-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qzr-header-btns {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.qzr-icon-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: var(--qzr-surface-raised);
+  color: var(--qzr-text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.qzr-icon-btn:hover {
+  background: var(--qzr-border);
+  color: var(--qzr-text);
+}
+
+.qzr-close {
+  font-size: 20px;
+}
+
+/* ---- ツールバー ---- */
+
+.qzr-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--qzr-border);
+  background: var(--qzr-surface-sub);
+}
+
+.qzr-spacer {
+  flex: 1;
+}
+
+.qzr-chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--qzr-border-strong);
+  border-radius: 999px;
+  background: var(--qzr-surface);
+  color: var(--qzr-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.qzr-chip:hover {
+  background: var(--qzr-surface-raised);
+}
+
+.qzr-chip-active {
+  border-color: var(--qzr-accent);
+  background: var(--qzr-accent-soft);
+  color: var(--qzr-accent);
+}
+
+.qzr-chip-danger {
+  border-color: var(--qzr-ng-border);
+  color: var(--qzr-ng-text);
+}
+
+.qzr-chip-danger:hover {
+  background: var(--qzr-ng-soft);
+}
+
+/* ---- 本体 ---- */
+
+.qzr-body {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.qzr-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.qzr-qnum {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--qzr-accent);
+  color: var(--qzr-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.qzr-progress {
+  font-size: 12px;
+  color: var(--qzr-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qzr-section {
+  flex-basis: 100%;
+  font-size: 11px;
+  color: var(--qzr-text-faint);
+  line-height: 1.4;
+}
+
+.qzr-question {
+  margin-bottom: 18px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--qzr-text-strong);
+}
+
+.qzr-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/*
+ * 選択肢は「記号（A〜D）」と「本文」を必ず横並びにする。
+ * ホストページのテーマが button 配下の span を block 化すると縦積みになるため、
+ * レイアウトに関わる指定だけ !important で固定する。
+ */
+.qzr-choice {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--qzr-border);
+  border-radius: 10px;
+  background: var(--qzr-surface);
+  color: var(--qzr-text);
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.qzr-choice:hover:not(:disabled) {
+  border-color: var(--qzr-accent-border);
+  background: var(--qzr-accent-tint);
+}
+
+.qzr-choice:disabled {
+  cursor: default;
+}
+
+.qzr-choice-letter {
+  flex: 0 0 26px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 26px !important;
+  height: 26px !important;
+  /* 本文1行目（font-size 14px × line-height 1.7 ≒ 24px）と中心を揃える */
+  margin-top: -1px;
+  padding: 0 !important;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--qzr-surface-raised);
+  color: var(--qzr-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1 !important;
+}
+
+.qzr-choice-text {
+  flex: 1 1 auto !important;
+  display: block !important;
+  width: auto !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.qzr-choice-selected {
+  border-color: var(--qzr-accent);
+  background: var(--qzr-accent-soft);
+}
+
+.qzr-choice-selected .qzr-choice-letter {
+  background: var(--qzr-accent);
+  color: var(--qzr-on-accent);
+}
+
+.qzr-choice-correct {
+  border-color: var(--qzr-ok);
+  background: var(--qzr-ok-soft);
+}
+
+.qzr-choice-correct .qzr-choice-letter {
+  background: var(--qzr-ok);
+  color: #fff;
+}
+
+.qzr-choice-wrong {
+  border-color: var(--qzr-ng);
+  background: var(--qzr-ng-soft);
+}
+
+.qzr-choice-wrong .qzr-choice-letter {
+  background: var(--qzr-ng);
+  color: #fff;
+}
+
+/* ---- 結果 ---- */
+
+.qzr-result {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  border-left: 4px solid;
+}
+
+.qzr-result-ok {
+  border-color: var(--qzr-ok);
+  background: var(--qzr-ok-soft);
+}
+
+.qzr-result-ng {
+  border-color: var(--qzr-ng);
+  background: var(--qzr-ng-soft);
+}
+
+.qzr-result-head {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.qzr-result-ok .qzr-result-head {
+  color: var(--qzr-ok-text);
+}
+
+.qzr-result-ng .qzr-result-head {
+  color: var(--qzr-ng-text);
+}
+
+.qzr-explanation {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--qzr-text);
+}
+
+.qzr-retry {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--qzr-border-strong);
+  border-radius: 8px;
+  background: var(--qzr-surface);
+  color: var(--qzr-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.qzr-retry:hover {
+  background: var(--qzr-surface-raised);
+}
+
+.qzr-empty {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--qzr-text-muted);
+  font-size: 14px;
+}
+
+.qzr-hint {
+  position: sticky;
+  bottom: 0;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--qzr-hint-bg);
+  color: var(--qzr-hint-text);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---- フッター ---- */
+
+.qzr-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--qzr-border);
+  background: var(--qzr-surface-sub);
+}
+
+.qzr-btn {
+  padding: 10px 16px;
+  border: 1px solid var(--qzr-border-strong);
+  border-radius: 8px;
+  background: var(--qzr-surface);
+  color: var(--qzr-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qzr-btn:hover:not(:disabled) {
+  background: var(--qzr-surface-raised);
+}
+
+.qzr-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.qzr-btn-primary {
+  flex: 1;
+  border-color: var(--qzr-accent);
+  background: var(--qzr-accent);
+  color: var(--qzr-on-accent);
+}
+
+.qzr-btn-primary:hover:not(:disabled) {
+  border-color: var(--qzr-accent-hover);
+  background: var(--qzr-accent-hover);
+}
+
+.qzr-btn-primary:disabled {
+  border-color: var(--qzr-border);
+  background: var(--qzr-surface-raised);
+  color: var(--qzr-text-faint);
+  opacity: 1;
+}
+
+/* ---- スマホ ---- */
+
+@media (max-width: 600px) {
+  .qzr-overlay {
+    padding: 0;
+  }
+
+  .qzr-modal {
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .qzr-launcher {
+    right: 16px;
+    bottom: 16px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  .qzr-launcher-label {
+    display: none;
+  }
+
+  /* 狭い画面ではツールバーを折り返し、リセットは右端に置く */
+  .qzr-toolbar {
+    flex-wrap: wrap;
+    padding: 10px 16px;
+  }
+
+  .qzr-spacer {
+    display: none;
+  }
+
+  .qzr-chip-danger {
+    margin-left: auto;
+  }
+
+  .qzr-body {
+    padding: 16px;
+  }
+
+  .qzr-footer {
+    padding: 12px 16px;
+  }
+}

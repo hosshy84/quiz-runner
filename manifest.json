@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Quiz Runner - 問題集トレーナー",
+  "version": "1.0.0",
+  "description": "sakitoo.com の資格問題集ページで、実際に回答・採点・記録ができるようにする学習支援拡張。",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://sakitoo.com/*"],
+      "js": ["src/parser.js", "src/storage.js", "src/ui.js", "src/content.js"],
+      "css": ["src/style.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "128": "icons/icon128.png"
+  }
+}
